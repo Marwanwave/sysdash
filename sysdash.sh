@@ -1,4 +1,3 @@
-
 set -o pipefail
 
 
@@ -295,7 +294,7 @@ draw_monitor() {
     printf '%ssysdash — moniteur%s   %s   uptime %s   %d CPU   tri: %s%s%s   intervalle: %ss\n' \
         "$C_BOLD" "$C_RESET" "$(date '+%H:%M:%S')" "$up_str" "$NCPU" \
         "$C_CYAN" "$SORT_KEY" "$C_RESET" "$INTERVAL"
-    printf '%s\n' "────────────────────────────────────────────────────────────────────────────"
+    printf '%s\n' "────────────────────────────────────────────────────────────�[...]
 
     printf ' %-6s ' "CPU";  bar "$cpu_pct" 40; printf ' %3d %%\n' "$cpu_pct"
     printf ' %-6s ' "RAM";  bar "$mem_pct" 40
@@ -327,7 +326,7 @@ draw_monitor() {
         "Proc." "$total" "$C_GREEN" "$C_RESET" "${STATE_COUNT[R]:-0}" "${STATE_COUNT[S]:-0}" \
         "$C_YELLOW" "$C_RESET" "${STATE_COUNT[D]:-0}" "$C_RED" "$C_RESET" "${STATE_COUNT[Z]:-0}" \
         "${STATE_COUNT[T]:-0}" "${STATE_COUNT[I]:-0}"
-    printf '%s\n' "────────────────────────────────────────────────────────────────────────────"
+    printf '%s\n' "────────────────────────────────────────────────────────────�[...]
 
   
     local sort_opts
@@ -340,7 +339,6 @@ draw_monitor() {
     printf '%s%7s %-10s %2s %7s %10s  %s%s\n' "$C_BOLD" "PID" "USER" "S" "%CPU" "RSS" "COMMANDE" "$C_RESET"
     printf '%s' "$PROC_LINES" | sort "${sort_opts[@]}" | head -n "$TOP_N" |
         awk -F'\t' '{
-            # cpu10 contient le %CPU multiplié par 10 → on remet la virgule
             rss = $5
             if (rss >= 1048576) r = sprintf("%.1fG", rss/1048576)
             else if (rss >= 1024) r = sprintf("%.1fM", rss/1024)
@@ -384,7 +382,6 @@ monitor() {
         printf '%s\n' "$screen"
         printf '%s[c] CPU  [m] mémoire  [p] PID  [+/-] intervalle  [q] retour au menu%s\n' "$C_DIM" "$C_RESET"
 
-        # Les mesures courantes deviennent la référence du prochain tour.
         prev_total=$CPU_TOTAL; prev_idle=$CPU_IDLE
         PREV_PROCS=()
         for key in "${!NEW_PROCS[@]}"; do PREV_PROCS[$key]=${NEW_PROCS[$key]}; done
@@ -404,7 +401,7 @@ monitor() {
     done
 
     IN_MONITOR=0
-    [[ -t 1 ]] && tput cnorm 2>/dev/null                  # réafficher le curseur
+    [[ -t 1 ]] && tput cnorm 2>/dev/null
     return "$E_OK"
 }
 
@@ -602,7 +599,6 @@ audit_passwd() {
     inline=$(awk -F: '$2 != "x" && $2 != "*" && $2 != "!" { print $1 }' /etc/passwd)
     [[ -n $inline ]] && printf '%s⚠ Mots de passe stockés dans /etc/passwd : %s%s\n' "$C_RED" "$inline" "$C_RESET"
 
-    # /etc/shadow n'est lisible que par root
     if [[ -r /etc/shadow ]]; then
         local empty
         empty=$(awk -F: '$2 == "" { print $1 }' /etc/shadow)
@@ -661,7 +657,6 @@ audit_world_writable() {
     fi
 }
 
-# audit_suid : recherche des exécutables SUID / SGID
 audit_suid() {
     title "Exécutables SUID / SGID"
     printf "%sSUID (4000) : le programme s'exécute avec l'UID du PROPRIÉTAIRE (souvent root).\n" "$C_DIM"
@@ -679,9 +674,7 @@ audit_suid() {
     printf 'Fichiers trouvés : %s%d%s (dans %s)\n' "$C_BOLD" "$count" "$C_RESET" "${dirs[*]}"
     [[ -z $results ]] && return "$E_OK"
 
-    # Liste de binaires SUID « attendus » sur une distribution standard.
-    # Les autres sont signalés pour vérification manuelle.
-    local known='^(passwd|sudo|su|mount|umount|ping|chsh|chfn|newgrp|gpasswd|pkexec|crontab|ssh-agent|expiry|chage|unix_chkpwd|fusermount3?|ssh-keysign|dbus-daemon-launch-helper|polkit-agent-helper-1|Xorg\.wrap|wall|write|at|ntfs-3g|pam_extrausers_chkpwd|chrome-sandbox|snap-confine)$'
+    local known='^(passwd|sudo|su|mount|umount|ping|chsh|chfn|newgrp|gpasswd|pkexec|crontab|ssh-agent|expiry|chage|unix_chkpwd|fusermount3?|ssh-keysign|dbus-daemon-launch-helper|polkit-agent-helper-1|[...]
     local f perm owner name tag
     while IFS= read -r f; do
         read -r perm owner < <(stat -c '%a %U' -- "$f")
